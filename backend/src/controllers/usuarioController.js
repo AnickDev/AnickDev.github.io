@@ -140,7 +140,6 @@ export const atualizarUsuario = async (request, response) => {
       serie_turma,
       itinerario,
       expectativas_pessoais,
-      foto_perfil,
     } = request.body;
 
     const dadosAtualizados = {
@@ -150,7 +149,9 @@ export const atualizarUsuario = async (request, response) => {
       serie_turma,
       itinerario,
       expectativas_pessoais,
-      foto_perfil,
+      foto_perfil: request.file
+        ? `/uploads/usuarios/${request.file.filename}`
+        : undefined,
     };
 
     Object.keys(dadosAtualizados).forEach((campo) => {

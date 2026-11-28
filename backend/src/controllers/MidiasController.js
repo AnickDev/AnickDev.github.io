@@ -2,9 +2,9 @@ import { projetoTrabalhoModel, midiaModel } from "../models/index.js";
 import { tratarErro } from "../utils/errorHandler.js";
 
 export const cadastrarMidia = async (request, response) => {
-  const { id_projeto, url_arquivo } = request.body;
+  const { id_projeto } = request.body;
 
-  if (!id_projeto || !url_arquivo) {
+  if (!id_projeto || !request.file) {
     return response.status(400).json({
       message: "Preencha os campos corretamente!",
     });
@@ -32,7 +32,7 @@ export const cadastrarMidia = async (request, response) => {
 
     const dados = {
       id_projeto: projetoId,
-      url_arquivo,
+      url_arquivo: `/uploads/projetos/${request.file.filename}`,
     };
 
     const midia = await midiaModel.create(dados);
@@ -125,13 +125,15 @@ export const atualizarMidia = async (request, response) => {
       });
     }
 
-    const { id_projeto, url_arquivo } = request.body;
+    const { id_projeto } = request.body;
 
     const projetoId = id_projeto !== undefined ? Number(id_projeto) : undefined;
 
     const midiaAtualizada = {
       id_projeto: projetoId,
-      url_arquivo,
+      url_arquivo: request.file
+        ? `/uploads/projetos/${request.file.filename}`
+        : undefined,
     };
 
     Object.keys(midiaAtualizada).forEach((campo) => {

@@ -13,7 +13,7 @@ export const midiaModel = conn.define(
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: "projeto_trabalho", 
+        model: "projeto_trabalho",
         key: "id_projeto",
       },
       validate: {
@@ -24,13 +24,12 @@ export const midiaModel = conn.define(
       type: DataTypes.STRING,
       allowNull: false,
       validate: {
-        notEmpty: { msg: "A URL do arquivo é obrigatória" },
-        isUrl: { msg: "Informe um link/URL válido para o arquivo" },
+        notEmpty: { msg: "O caminho do arquivo é obrigatório" },
       },
     },
   },
   {
     tableName: "midia",
     timestamps: true,
-  }
+  },
 );
