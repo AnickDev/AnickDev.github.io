@@ -13,6 +13,8 @@ export const tratarErro = (error, response)=>{
         })
     }
 
+    console.error(error);
+
     return response.status(500).json({
         message: "Erro interno do Servidor"
     })

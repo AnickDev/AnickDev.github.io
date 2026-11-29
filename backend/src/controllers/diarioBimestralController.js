@@ -1,13 +1,15 @@
 
 import {
   diarioBimestralModel,
-  areaConhecimentoModel,
 } from "../models/index.js";
 import { tratarErro } from "../utils/errorHandler.js";
+import { areaDoUsuario } from "../utils/areas.js";
+import { escolaValida } from "../utils/escola.js";
 
 export const cadastrarDiario = async (request, response) => {
   const {
     id_area,
+    escola,
     bimestre,
     resumo_teorico,
     registro_atividades,
@@ -17,6 +19,7 @@ export const cadastrarDiario = async (request, response) => {
 
   if (
     !id_area ||
+    !escola ||
     !bimestre ||
     !resumo_teorico ||
     !registro_atividades ||
@@ -25,6 +28,12 @@ export const cadastrarDiario = async (request, response) => {
   ) {
     return response.status(400).json({
       message: "Preencha os campos corretamente!",
+    });
+  }
+
+  if (!escolaValida(escola)) {
+    return response.status(400).json({
+      message: "Informe uma escola válida (SESI ou SENAI)!",
     });
   }
 
@@ -47,17 +56,18 @@ export const cadastrarDiario = async (request, response) => {
   }
 
   try {
-    const areaExiste = await areaConhecimentoModel.findByPk(areaId);
+    const areaExiste = await areaDoUsuario(areaId, usuarioId, escola);
 
     if (!areaExiste) {
       return response.status(404).json({
-        message: "Área de conhecimento não encontrada!",
+        message: "Área de conhecimento não encontrada para este usuário e escola!",
       });
     }
 
     const dados = {
       id_usuario: usuarioId,
       id_area: areaId,
+      escola,
       bimestre: numeroBimestre,
       resumo_teorico: resumo_teorico.trim(),
       registro_atividades: registro_atividades.trim(),
@@ -139,6 +149,7 @@ export const atualizarDiario = async (request, response) => {
     const {
       id_usuario,
       id_area,
+      escola,
       bimestre,
       resumo_teorico,
       registro_atividades,
@@ -156,8 +167,15 @@ export const atualizarDiario = async (request, response) => {
     const numeroBimestre =
       bimestre !== undefined ? Number(bimestre) : undefined;
 
+    if (escola !== undefined && !escolaValida(escola)) {
+      return response.status(400).json({
+        message: "Informe uma escola válida (SESI ou SENAI)!",
+      });
+    }
+
     const diarioAtualizado = {
       id_area: areaId,
+      escola,
       bimestre: numeroBimestre,
       resumo_teorico: resumo_teorico?.trim(),
       registro_atividades: registro_atividades?.trim(),
@@ -187,11 +205,15 @@ export const atualizarDiario = async (request, response) => {
     }
 
     if (
-      areaId !== undefined &&
-      !(await areaConhecimentoModel.findByPk(areaId))
+      (areaId !== undefined || escola !== undefined) &&
+      !(await areaDoUsuario(
+        areaId ?? diario.id_area,
+        request.usuarioId,
+        escola ?? diario.escola
+      ))
     ) {
       return response.status(404).json({
-        message: "Área de conhecimento não encontrada!",
+        message: "Área de conhecimento não encontrada para este usuário e escola!",
       });
     }
 

@@ -15,6 +15,9 @@ diarioBimestralModel.belongsTo(usuarioModel, { foreignKey: "id_usuario" });
 usuarioModel.hasMany(reflexaoAnualModel, { foreignKey: "id_usuario" });
 reflexaoAnualModel.belongsTo(usuarioModel, { foreignKey: "id_usuario" });
 
+usuarioModel.hasMany(areaConhecimentoModel, { foreignKey: "id_usuario" });
+areaConhecimentoModel.belongsTo(usuarioModel, { foreignKey: "id_usuario" });
+
 
 
 

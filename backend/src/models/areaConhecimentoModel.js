@@ -9,12 +9,27 @@ export const areaConhecimentoModel = conn.define(
       primaryKey: true,
       autoIncrement: true,
     },
+    id_usuario: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: "usuario",
+        key: "id",
+      },
+    },
+    escola: {
+      type: DataTypes.ENUM("SESI", "SENAI"),
+      allowNull: false,
+      validate: {
+        isIn: {
+          args: [["SESI", "SENAI"]],
+          msg: "Informe uma escola válida (SESI ou SENAI)",
+        },
+      },
+    },
     nome_area: {
       type: DataTypes.STRING,
       allowNull: false,
-      unique: {
-        msg: "Já existe uma área de conhecimento cadastrada com esse nome",
-      },
       validate: {
         notEmpty: {
           msg: "O nome da área de conhecimento é obrigatório",
@@ -25,5 +40,13 @@ export const areaConhecimentoModel = conn.define(
   {
     tableName: "area_conhecimento",
     timestamps: false,
+    // Cada usuário não repete o nome de uma área dentro da mesma escola.
+    indexes: [
+      {
+        unique: true,
+        name: "area_usuario_escola_nome_unique",
+        fields: ["id_usuario", "escola", "nome_area"],
+      },
+    ],
   }
 );

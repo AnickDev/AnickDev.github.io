@@ -1,13 +1,15 @@
 
 import {
-  areaConhecimentoModel,
   reflexaoAnualModel,
 } from "../models/index.js";
 import { tratarErro } from "../utils/errorHandler.js";
+import { areaDoUsuario } from "../utils/areas.js";
+import { escolaValida } from "../utils/escola.js";
 
 export const cadastrarReflexao = async (request, response) => {
   const {
     id_area,
+    escola,
     aprendizado_academico,
     melhorias_necessarias,
     conexoes_interdisciplinares,
@@ -16,6 +18,7 @@ export const cadastrarReflexao = async (request, response) => {
 
   if (
     !id_area ||
+    !escola ||
     !aprendizado_academico ||
     !melhorias_necessarias ||
     !conexoes_interdisciplinares ||
@@ -23,6 +26,12 @@ export const cadastrarReflexao = async (request, response) => {
   ) {
     return response.status(400).json({
       message: "Preencha os campos corretamente!",
+    });
+  }
+
+  if (!escolaValida(escola)) {
+    return response.status(400).json({
+      message: "Informe uma escola válida (SESI ou SENAI)!",
     });
   }
 
@@ -34,17 +43,18 @@ export const cadastrarReflexao = async (request, response) => {
   }
 
   try {
-    const areaExiste = await areaConhecimentoModel.findByPk(areaId);
+    const areaExiste = await areaDoUsuario(areaId, usuarioId, escola);
 
     if (!areaExiste) {
       return response.status(404).json({
-        message: "Área de conhecimento não encontrada!",
+        message: "Área de conhecimento não encontrada para este usuário e escola!",
       });
     }
 
     const dados = {
       id_usuario: usuarioId,
       id_area: areaId,
+      escola,
       aprendizado_academico: aprendizado_academico.trim(),
       melhorias_necessarias: melhorias_necessarias.trim(),
       conexoes_interdisciplinares: conexoes_interdisciplinares.trim(),
@@ -125,6 +135,7 @@ export const atualizarReflexao = async (request, response) => {
     const {
       id_usuario,
       id_area,
+      escola,
       aprendizado_academico,
       melhorias_necessarias,
       conexoes_interdisciplinares,
@@ -139,8 +150,15 @@ export const atualizarReflexao = async (request, response) => {
 
     const areaId = id_area !== undefined ? Number(id_area) : undefined;
 
+    if (escola !== undefined && !escolaValida(escola)) {
+      return response.status(400).json({
+        message: "Informe uma escola válida (SESI ou SENAI)!",
+      });
+    }
+
     const dadosAtualizados = {
       id_area: areaId,
+      escola,
       aprendizado_academico: aprendizado_academico?.trim(),
       melhorias_necessarias: melhorias_necessarias?.trim(),
       conexoes_interdisciplinares: conexoes_interdisciplinares?.trim(),
@@ -158,11 +176,15 @@ export const atualizarReflexao = async (request, response) => {
     }
 
     if (
-      areaId !== undefined &&
-      !(await areaConhecimentoModel.findByPk(areaId))
+      (areaId !== undefined || escola !== undefined) &&
+      !(await areaDoUsuario(
+        areaId ?? reflexao.id_area,
+        request.usuarioId,
+        escola ?? reflexao.escola
+      ))
     ) {
       return response.status(404).json({
-        message: "Área de conhecimento não encontrada!",
+        message: "Área de conhecimento não encontrada para este usuário e escola!",
       });
     }
 

@@ -31,6 +31,17 @@ export const diarioBimestralModel = conn.define(
         notEmpty: { msg: "A área de conhecimento é obrigatória" },
       },
     },
+    escola: {
+      type: DataTypes.ENUM("SESI", "SENAI"),
+      allowNull: false,
+      defaultValue: "SESI",
+      validate: {
+        isIn: {
+          args: [["SESI", "SENAI"]],
+          msg: "Informe uma escola válida (SESI ou SENAI)",
+        },
+      },
+    },
     bimestre: {
       type: DataTypes.INTEGER,
       allowNull: false,
