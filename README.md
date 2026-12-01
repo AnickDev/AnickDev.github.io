@@ -23,6 +23,7 @@ O **Vitrine Academy** é uma plataforma web desenvolvida para auxiliar estudante
 - CSS
 - Vite
 - React Router DOM
+- Lucide React
 
 ### Backend
 - Node.js
@@ -46,7 +47,7 @@ Antes de executar o projeto, é necessário ter instalado:
 
 ## Estrutura do projeto
 
-
+```text
 AnickDev.github.io/
 │
 ├── backend/
@@ -74,7 +75,7 @@ AnickDev.github.io/
 ├── .gitignore
 ├── banco.sql
 └── README.md
-
+```
 
 ## Configuração e execução
 
